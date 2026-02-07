@@ -1,26 +1,214 @@
 @import "tailwindcss";
 
+@theme {
+  /* 1. NEW COASTAL GROUNDED PALETTE (Dr. Maya Reynolds) */
+  --color-sand: #F5F2EA;       /* Warm, grounding background */
+  --color-sand-dark: #E8E4D8;  /* Secondary background */
+  --color-charcoal: #2F3E46;   /* Main text (Soft Black/Green undertone) */
+  --color-sage: #5F7D76;       /* Primary Accent (Healing/Growth) */
+  --color-white: #FFFFFF;
+
+  /* 2. DYNAMIC GEOMETRY (Fluid Scaling) */
+  --text-h1: clamp(2.8rem, 8vw, 4.5rem); 
+  --text-h2: clamp(2rem, 5vw, 3rem);
+  --text-h3: clamp(1.5rem, 3vw, 2.5rem);
+  --text-body: clamp(1rem, 1.2vw, 1.2rem);
+  --text-meta: 0.75rem; 
+  
+  --font-serif: var(--font-playfair); /* Updated to Playfair Display */
+  --font-sans: var(--font-lato);      /* Updated to Lato */
+  
+  /* 3. ANIMATION & GRID PHYSICS */
+  --ease-sqs: cubic-bezier(0.4, 0, 0.2, 1);
+  --anim-duration: 0.8s;
+  --site-gutter: 3.75vw;
+
+  /* Forensic Grid Definitions */
+  --grid-cols-24: repeat(24, minmax(0, 1fr));
+  --grid-rows-17: repeat(17, minmax(24px, auto));
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --bg-page: var(--color-sand);
+  --text-main: var(--color-charcoal);
+  scroll-behavior: smooth; /* ADVANCED: Native smooth scrolling */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  transition-property: color, background-color;
+  transition-duration: 700ms;
+  overflow-x: hidden;
+  font-size: var(--text-body);
+  position: relative; /* Essential for noise overlay */
+}
+
+/* --- ADVANCED: NOISE TEXTURE OVERLAY --- 
+   This adds a subtle grain that removes "digital flatness,"
+   making the site feel like high-end stationery.
+*/
+.bg-noise {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.05; /* Subtle texture */
+  background-image: url("https://www.transparenttextures.com/patterns/stardust.png");
+}
+
+/* --- 4. THEME ENGINE --- */
+[data-theme='light'] { --bg-page: var(--color-sand); --text-main: var(--color-charcoal); }
+[data-theme='dark'] { --bg-page: var(--color-charcoal); --text-main: var(--color-sand); }
+[data-theme='white'] { --bg-page: var(--color-white); --text-main: var(--color-charcoal); }
+[data-theme='accent'] { --bg-page: var(--color-sage); --text-main: var(--color-white); }
+
+/* --- 5. THE CASCADING "PREFADE" ENGINE --- */
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.preFade {
+  opacity: 0;
+  animation: slideUpFade var(--anim-duration) var(--ease-sqs) forwards;
+  animation-delay: 0.6s; 
+}
+
+.delay-100 { animation-delay: 0.7s; }
+.delay-200 { animation-delay: 0.8s; }
+.delay-300 { animation-delay: 0.9s; }
+.delay-400 { animation-delay: 1.0s; }
+
+/* --- 6. FLUID COMPONENT GEOMETRY --- */
+h1 { 
+  font-family: var(--font-serif);
+  letter-spacing: -0.02em;
+  font-size: var(--text-h1);
+  line-height: 0.95; 
+}
+
+h2 { 
+  font-family: var(--font-serif);
+  letter-spacing: -0.01em;
+  font-size: var(--text-h2);
+  line-height: 1.1;
+}
+
+h3 { 
+  font-family: var(--font-serif);
+  font-size: var(--text-h3);
+  line-height: 1.2; 
+}
+
+.meta-text {
+  font-size: var(--text-meta);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em; 
+}
+
+/* Updated Button Style for New Theme */
+.btn-sage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentColor;
+  padding: 1.25rem 2.5rem; 
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: var(--text-meta);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  transition: all 0.5s var(--ease-sqs);
+  background-color: var(--color-sage);
+  color: var(--color-white);
+  border-color: var(--color-sage);
+}
+
+.btn-sage:hover { 
+  background-color: var(--color-charcoal);
+  border-color: var(--color-charcoal);
+  color: var(--color-white);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -5px rgba(47, 62, 70, 0.15);
+}
+
+/* --- 7. GRID UTILITIES --- */
+.grid-cols-24 { display: grid; grid-template-columns: var(--grid-cols-24); }
+.grid-rows-17 { display: grid; grid-template-rows: var(--grid-rows-17); }
+
+/* --- 8. SECTION 3 LIST PHYSICS --- */
+.list-section-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.list-item-content__title {
+  font-size: 1.2rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-family: var(--font-serif);
+  color: var(--color-charcoal);
+  margin-bottom: 1rem;
+}
+
+.list-item-content__description {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  font-family: var(--font-sans);
+  color: var(--color-charcoal);
+  opacity: 0.8;
+  margin-bottom: 2rem;
+}
+
+.list-item-content__button {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  border-bottom: 1px solid var(--color-sage);
+  color: var(--color-sage);
+  padding-bottom: 4px;
+  transition: opacity 0.5s;
+}
+
+.list-item-content__button:hover {
+  opacity: 0.6;
+}
+
+/* --- 9. MASKING & IMAGERY --- */
+.mask-arch {
+  clip-path: url(#arched-window);
+  -webkit-clip-path: url(#arched-window);
+  /* Fallback for better browser support */
+  border-top-left-radius: 50% 30%;
+  border-top-right-radius: 50% 30%;
+}
+
+.mask-circle {
+  clip-path: circle(50%);
+  -webkit-clip-path: circle(50%);
+  border-radius: 50%;
+}
+
+/* ADVANCED: Hover Lift Utility */
+.hover-lift {
+  transition: transform 0.6s var(--ease-sqs), box-shadow 0.6s var(--ease-sqs);
+}
+.hover-lift:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px -10px rgba(47, 62, 70, 0.1);
+}
+
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: all 1.5s var(--ease-sqs);
 }
